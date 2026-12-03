@@ -76,7 +76,6 @@ static QQuickItem *mouseAreaForPos(QQuickItem *item, QPointF globalPos)
 }
 
 Platform::Platform()
-    : m_qquickHelpers(new QtQuickHelpers())
 {
     init();
 }
@@ -98,10 +97,7 @@ void Platform::init()
     });
 }
 
-Platform::~Platform()
-{
-    delete m_qquickHelpers;
-}
+Platform::~Platform() = default;
 
 const char *Platform::name() const
 {
@@ -163,34 +159,36 @@ QSize Platform::screenSizeFor(Core::View *view) const
     return {};
 }
 
-QQmlEngine *Platform::qmlEngine(bool silent) const
+QQmlEngine *Platform::qmlEngineForCtx(int ctx) const
 {
-    if (!m_qmlEngine && !silent) {
-        qWarning() << "Please call KDDockWidgets::QtQuick::Platform::self()->setQmlEngine(engine)";
-    }
-
-    return m_qmlEngine;
+    return m_qmlEngines.value(ctx);
 }
 
 void Platform::setQmlEngine(QQmlEngine *qmlEngine)
 {
-    if (m_qmlEngine) {
-        qWarning() << Q_FUNC_INFO << "Already has QML engine";
-        return;
-    }
-
     if (!qmlEngine) {
         qWarning() << Q_FUNC_INFO << "Null QML engine";
         return;
     }
 
-    m_qmlEngine = qmlEngine;
+    // Each ctx has its own engine, so a ctx keeps working when another one is destroyed
+    const int ctx = ctxForEngine(qmlEngine);
+    if (m_qmlEngines.value(ctx)) {
+        qWarning() << Q_FUNC_INFO << "Already has QML engine for ctx" << ctx;
+        return;
+    }
 
-    auto dr = DockRegistry::self(ctx()); // make sure our QML types are registered
+    m_qmlEngines.insert(ctx, qmlEngine);
+
+    auto helpers = new QtQuickHelpers(ctx);
+    helpers->setParent(qmlEngine);
+    m_ctxHelpers.insert(ctx, helpers);
+
+    auto dr = DockRegistry::self(ctx); // make sure our QML types are registered
     QQmlContext *context = qmlEngine->rootContext();
-    context->setContextProperty(QStringLiteral("_kddwHelpers"), m_qquickHelpers);
+    context->setContextProperty(QStringLiteral("_kddwHelpers"), helpers);
     context->setContextProperty(QStringLiteral("_kddwDockRegistry"), dr);
-    updateViewFactoryContextProperty();
+    updateViewFactoryContextProperty(ctx);
 }
 
 void Platform::ensureQmlEngine(QObject *context)
@@ -200,33 +198,31 @@ void Platform::ensureQmlEngine(QObject *context)
     // for example when running with qml.exe tool
 
     Q_ASSERT(context);
-    if (!qmlEngine(/*silent=*/true)) {
-        setQmlEngine(::qmlEngine(context));
+    QQmlEngine *engine = ::qmlEngine(context);
+    if (!qmlEngineForCtx(ctxForEngine(engine))) {
+        setQmlEngine(engine);
     }
 }
 
-void Platform::updateViewFactoryContextProperty()
+void Platform::updateViewFactoryContextProperty(int ctx)
 {
-    if (!m_qmlEngine)
+    QQmlEngine *engine = m_qmlEngines.value(ctx);
+    if (!engine)
         return;
 
-    m_qmlEngine->rootContext()->setContextProperty(QStringLiteral("_kddw_widgetFactory"),
-                                                   Config::self(ctx()).viewFactory());
+    engine->rootContext()->setContextProperty(QStringLiteral("_kddw_widgetFactory"),
+                                              Config::self(ctx).viewFactory());
 }
 
 void Platform::onViewFactoryChanged()
 {
-    updateViewFactoryContextProperty();
+    for (auto it = m_qmlEngines.cbegin(); it != m_qmlEngines.cend(); ++it)
+        updateViewFactoryContextProperty(it.key());
 }
 
-ViewFactory *Platform::viewFactory() const
+ViewFactory *Platform::viewFactory(int ctx) const
 {
-    return static_cast<ViewFactory *>(Config::self(ctx()).viewFactory());
-}
-
-int Platform::ctx() const
-{
-    return ctxForEngine(m_qmlEngine);
+    return static_cast<ViewFactory *>(Config::self(ctx).viewFactory());
 }
 
 Core::View *Platform::createView(Core::Controller *controller, Core::View *parent) const
@@ -289,7 +285,7 @@ Core::DockWidget *Platform::dockWidgetForItem(QQuickItem *item)
     return nullptr;
 }
 
-QtQuickHelpers *Platform::helpers() const
+QtQuickHelpers *Platform::helpers(int ctx) const
 {
-    return m_qquickHelpers;
+    return m_ctxHelpers.value(ctx);
 }

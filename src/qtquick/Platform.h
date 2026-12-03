@@ -14,6 +14,7 @@
 #include "kddockwidgets/KDDockWidgets.h"
 #include "kddockwidgets/qtcommon/Platform.h"
 
+#include <QHash>
 #include <QPointer>
 
 QT_BEGIN_NAMESPACE
@@ -44,12 +45,12 @@ public:
     std::shared_ptr<Core::View> qobjectAsView(QObject *) const override;
     std::shared_ptr<Core::Window> windowFromQWindow(QWindow *) const override;
     Core::ViewFactory *createDefaultViewFactory() override;
-    QtQuick::ViewFactory *viewFactory() const;
+    QtQuick::ViewFactory *viewFactory(int ctx) const;
     std::shared_ptr<Core::Window> windowAt(QPoint globalPos) const override;
     int screenNumberForView(Core::View *) const override;
     QSize screenSizeFor(Core::View *) const override;
     void setQmlEngine(QQmlEngine *);
-    QQmlEngine *qmlEngine(bool silent = false) const;
+    QQmlEngine *qmlEngineForCtx(int ctx) const;
     void ensureQmlEngine(QObject *context);
     Core::View *createView(Core::Controller *controller, Core::View *parent = nullptr) const override;
     bool usesFallbackMouseGrabber() const override;
@@ -57,10 +58,7 @@ public:
     void ungrabMouse() override;
     void onViewFactoryChanged() override;
 
-    QtQuickHelpers *helpers() const;
-
-    /// @brief Returns the KDDockWidgets ctx associated with this platform's QML engine.
-    int ctx() const;
+    QtQuickHelpers *helpers(int ctx) const;
 
     static Platform *instance();
 
@@ -81,9 +79,9 @@ public:
 #endif
 private:
     void init();
-    void updateViewFactoryContextProperty();
-    QPointer<QQmlEngine> m_qmlEngine;
-    QtQuickHelpers *const m_qquickHelpers;
+    void updateViewFactoryContextProperty(int ctx);
+    QHash<int, QPointer<QQmlEngine>> m_qmlEngines;
+    QHash<int, QPointer<QtQuickHelpers>> m_ctxHelpers;
     Q_DISABLE_COPY(Platform)
 };
 

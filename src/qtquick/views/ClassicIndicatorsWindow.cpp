@@ -82,7 +82,7 @@ ClassicDropIndicatorOverlay::ClassicDropIndicatorOverlay(Core::ClassicDropIndica
     classicIndicators->dptr()->currentDropLocationChanged.connect([this] { currentDropLocationChanged(); });
 
     if (isWayland()) {
-        auto subContext = new QQmlContext(plat()->qmlEngine()->rootContext(), this);
+        auto subContext = new QQmlContext(plat()->qmlEngineForCtx(classicIndicators->ctx())->rootContext(), this);
         subContext->setContextProperty(QStringLiteral("_kddw_overlayWindow"), this);
         m_overlayItem = QtQuick::View::createItem(qmlSouceUrl().toString(), QtQuick::asView_qtquick(parent), subContext);
         Q_ASSERT(m_overlayItem);

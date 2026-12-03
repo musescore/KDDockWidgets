@@ -41,7 +41,7 @@ Q_SIGNALS:
     void isDraggingChanged();
 
 public:
-    QtQuickHelpers();
+    explicit QtQuickHelpers(int ctx);
 
     Q_INVOKABLE qreal logicalDpiFactor(const QQuickItem *item) const;
 
@@ -52,6 +52,7 @@ public:
     bool isDragging() const;
 
     std::vector<KDBindings::ScopedConnection> m_connections;
+    const int m_ctx;
 };
 
 }

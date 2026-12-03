@@ -137,7 +137,7 @@ FloatingWindow::FloatingWindow(int ctx, Core::FloatingWindow *controller,
                                QtQuick::MainWindow *parent,
                                Qt::WindowFlags flags)
     : QtQuick::View(controller, Core::ViewType::FloatingWindow, parent, flags)
-    , m_quickWindow(new QuickView(ctx, plat()->qmlEngine(), this))
+    , m_quickWindow(new QuickView(ctx, plat()->qmlEngineForCtx(ctx), this))
     , m_controller(controller)
 {
     connect(m_quickWindow, &QWindow::windowStateChanged, this, &FloatingWindow::onWindowStateChanged);
@@ -210,7 +210,7 @@ void FloatingWindow::init()
     m_controller->maybeCreateResizeHandler();
 
     m_visualItem = createItem(m_quickWindow->engine(),
-                              plat()->viewFactory()->floatingWindowFilename().toString());
+                              plat()->viewFactory(m_controller->ctx())->floatingWindowFilename().toString());
     Q_ASSERT(m_visualItem);
 
     // Ensure our window size is never smaller than our min-size

@@ -63,7 +63,7 @@ public:
      * @param options optional options controlling behaviour
      * @param layoutSaverOptions options regarding LayoutSaver behaviour
      * @param engine the QML engine this dock widget will be created on. If not specified then
-     * Config::self().qmlEngine() will be used
+     * the QML engine set for @p ctx will be used
      *
      * There's no parent argument. The DockWidget is either parented to FloatingWindow or MainWindow
      * when visible, or stays without a parent when hidden.

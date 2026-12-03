@@ -39,7 +39,7 @@ KDDockWidgets::DockRegistry *Singletons::dockRegistry() const
 KDDockWidgets::QtQuickHelpers *Singletons::helpers() const
 {
     if (auto plat = QtQuick::Platform::instance()) {
-        return plat->helpers();
+        return plat->helpers(KDDockWidgets::ctxForEngine(m_engine));
     }
 
     return nullptr;

@@ -13,7 +13,6 @@
 #include "core/DockRegistry_p.h"
 #include "core/DragController_p.h"
 #include "core/Group.h"
-#include "Platform.h"
 #include "qtcommon/View.h"
 
 #include <QQuickItem>
@@ -21,14 +20,15 @@
 
 using namespace KDDockWidgets;
 
-QtQuickHelpers::QtQuickHelpers()
+QtQuickHelpers::QtQuickHelpers(int ctx)
+    : m_ctx(ctx)
 {
-    KDBindings::ScopedConnection conn = DockRegistry::self(plat()->ctx())->dptr()->groupInMDIResizeChanged.connect([this] {
+    KDBindings::ScopedConnection conn = DockRegistry::self(m_ctx)->dptr()->groupInMDIResizeChanged.connect([this] {
         Q_EMIT groupInMDIResizeChanged();
     });
     m_connections.push_back(std::move(conn));
 
-    KDBindings::ScopedConnection conn2 = Core::DragController::instance(plat()->ctx())->isDraggingChanged.connect([this] {
+    KDBindings::ScopedConnection conn2 = Core::DragController::instance(m_ctx)->isDraggingChanged.connect([this] {
         Q_EMIT isDraggingChanged();
     });
     m_connections.push_back(std::move(conn2));
@@ -42,7 +42,7 @@ qreal QtQuickHelpers::logicalDpiFactor(const QQuickItem *) const
 
 QObject *QtQuickHelpers::groupViewInMDIResize() const
 {
-    if (auto group = DockRegistry::self(plat()->ctx())->groupInMDIResize())
+    if (auto group = DockRegistry::self(m_ctx)->groupInMDIResize())
         return QtCommon::View_qt::asQObject(group->view());
 
     return nullptr;
@@ -50,7 +50,7 @@ QObject *QtQuickHelpers::groupViewInMDIResize() const
 
 bool QtQuickHelpers::isDragging() const
 {
-    return Core::DragController::instance(plat()->ctx())->isDragging();
+    return Core::DragController::instance(m_ctx)->isDragging();
 }
 
 QString QtQuickHelpers::generateUuid() const
