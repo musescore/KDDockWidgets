@@ -105,7 +105,7 @@ void Group::init()
         }
     });
 
-    QQmlComponent component(plat()->qmlEngine(), plat()->viewFactory()->groupFilename());
+    QQmlComponent component(plat()->qmlEngineForCtx(m_group->ctx()), plat()->viewFactory(m_group->ctx())->groupFilename());
 
     m_visualItem = static_cast<QQuickItem *>(component.create());
 

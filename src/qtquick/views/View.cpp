@@ -887,9 +887,6 @@ QQuickItem *View::createItem(const QString &filename, QQuickItem *parent, QQmlCo
         p = p->parentItem();
     }
 
-    if (!engine)
-        engine = QtQuick::Platform::instance()->qmlEngine();
-
     if (!engine) {
         qWarning() << Q_FUNC_INFO << "No engine found";
         return nullptr;

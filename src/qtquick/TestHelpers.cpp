@@ -63,7 +63,6 @@ inline QCoreApplication *createCoreApplication(int &argc, char **argv, bool defa
 
 Platform::Platform(int &argc, char **argv, bool defaultToOffscreenQPA)
     : Platform_qt(createCoreApplication(argc, argv, defaultToOffscreenQPA))
-    , m_qquickHelpers(new QtQuickHelpers())
 {
     init();
 }
@@ -78,7 +77,7 @@ void Platform::tests_initPlatform_impl()
 
 void Platform::tests_deinitPlatform_impl()
 {
-    delete m_qmlEngine;
+    delete qmlEngineForCtx(0);
     auto windows = qGuiApp->topLevelWindows();
     while (!windows.isEmpty()) {
         delete windows.first();
@@ -94,7 +93,7 @@ Core::View *Platform::tests_createView(Core::CreateViewOptions opts, Core::View 
     auto newItem = new TestView(opts, parentItem);
 
     if (!parentItem && opts.createWindow) {
-        auto view = new QQuickView(m_qmlEngine, nullptr);
+        auto view = new QQuickView(qmlEngineForCtx(0), nullptr);
         view->resize(QSize(800, 800));
 
         newItem->QQuickItem::setParentItem(view->contentItem());
@@ -134,7 +133,7 @@ Core::MainWindow *Platform::createMainWindow(const QString &uniqueName,
     QQuickItem *parentItem = QtQuick::asQQuickItem(parent);
 
     if (!parentItem) {
-        auto view = new QQuickView(m_qmlEngine, nullptr);
+        auto view = new QQuickView(qmlEngineForCtx(0), nullptr);
         view->resize(viewOpts.size);
 
         view->setResizeMode(QQuickView::SizeRootObjectToView);

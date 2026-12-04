@@ -251,7 +251,7 @@ void TestQtQuick::tst_childQmlContext()
         const auto defaultPropertyValue = QVariant(0);
         const auto overriddenPropertyValue = QVariant(1);
 
-        QQmlContext *rootContext = plat()->qmlEngine()->rootContext();
+        QQmlContext *rootContext = plat()->qmlEngineForCtx(0)->rootContext();
         rootContext->setContextProperty("_ctxProperty", defaultPropertyValue);
 
         auto mw = DockRegistry::self()->mainWindowByName("MyWindowName-1");
@@ -526,7 +526,7 @@ void TestQtQuick::tst_setViewFactory()
     // Tests that setting a view factory will refresh the context property
     EnsureTopLevelsDeleted e;
     QQmlApplicationEngine engine(":/main2.qml");
-    QQmlContext *rootContext = plat()->qmlEngine()->rootContext();
+    QQmlContext *rootContext = plat()->qmlEngineForCtx(0)->rootContext();
 
     QCOMPARE(rootContext->contextProperty("_kddw_widgetFactory").value<QObject *>(), Config::self().viewFactory());
 

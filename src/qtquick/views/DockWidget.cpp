@@ -37,10 +37,10 @@ using namespace KDDockWidgets::QtQuick;
 class QtQuick::DockWidget::Private
 {
 public:
-    Private(DockWidget *view, QQmlEngine *qmlengine)
+    Private(DockWidget *view, QQmlEngine *qmlengine, int ctx)
         : q(view)
         , m_visualItem(
-              DockWidget::createItem(qmlengine, plat()->viewFactory()->dockwidgetFilename().toString()))
+              DockWidget::createItem(qmlengine, plat()->viewFactory(ctx)->dockwidgetFilename().toString()))
         , m_qmlEngine(qmlengine)
     {
         Q_ASSERT(m_visualItem);
@@ -59,7 +59,7 @@ DockWidget::DockWidget(int ctx, const QString &uniqueName, DockWidgetOptions opt
     : View(new Core::DockWidget(ctx, this, uniqueName, options, layoutSaverOptions), Core::ViewType::DockWidget,
            nullptr, windowFlags)
     , Core::DockWidgetViewInterface(asDockWidgetController())
-    , d(new Private(this, engine ? engine : plat()->qmlEngine()))
+    , d(new Private(this, engine ? engine : plat()->qmlEngineForCtx(ctx), ctx))
 {
     QQuickItem::setFlag(ItemIsFocusScope);
     setFocusPolicy(Qt::StrongFocus);

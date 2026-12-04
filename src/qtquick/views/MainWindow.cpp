@@ -140,7 +140,7 @@ void MainWindow::setContentsMargins(int left, int top, int right, int bottom)
 
 void MainWindow::setPersistentCentralView(const QString &qmlFilename)
 {
-    QQuickItem *guest = QtQuick::View::createItem(plat()->qmlEngine(), qmlFilename);
+    QQuickItem *guest = QtQuick::View::createItem(plat()->qmlEngineForCtx(mainWindow()->ctx()), qmlFilename);
     if (guest) {
         // kddw deals in Core::View, so put it inside one
         auto wrapper = QtQuick::View::asQQuickWrapper(guest);
