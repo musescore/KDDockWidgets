@@ -18,6 +18,7 @@
 #include "ViewFactory.h"
 #include "Utils_p.h"
 #include "View_p.h"
+#include "Window_p.h"
 #include "Logging_p.h"
 #include "ScopedValueRollback_p.h"
 #include "DropArea.h"
@@ -311,7 +312,10 @@ bool Layout::deserialize(const LayoutSaver::MultiSplitter &l)
     d->m_rootItem->fillFromJson(l.layout, groups);
     updateSizeConstraints();
 
-    const Size newLayoutSize = view()->size().expandedTo(d->m_rootItem->minSize());
+    const Window::Ptr window = view()->window();
+    const bool windowIsHidden = window && !window->isVisible();
+    const Size targetSize = windowIsHidden ? d->m_rootItem->size() : view()->size();
+    const Size newLayoutSize = targetSize.expandedTo(d->m_rootItem->minSize());
 
     d->m_rootItem->setSize_recursive(newLayoutSize);
 
